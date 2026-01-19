@@ -8,7 +8,11 @@ pub contract ConstantContract {
     use dep::aztec::{
         macros::{functions::{external, initializer, noinitcheck}, storage::storage},
         messages::message_delivery::MessageDelivery,
-        oracle::{capsules, get_contract_instance::get_contract_instance, notes::{get_sender_for_tags, set_sender_for_tags}},
+        oracle::{
+            capsules,
+            get_contract_instance::get_contract_instance,
+            notes::{get_sender_for_tags, set_sender_for_tags},
+        },
         protocol_types::{
             address::AztecAddress,
             hash::poseidon2_hash,
@@ -36,9 +40,7 @@ pub contract ConstantContract {
     impl Constants {
         fn init(address: AztecAddress) -> Constants {
             // Safety: this is checked against the committed value in the initialization hash
-            let constants: Constants = unsafe {
-                capsules::load(address, CONSTANTS_SLOT).unwrap()
-            };
+            let constants: Constants = unsafe { capsules::load(address, CONSTANTS_SLOT).unwrap() };
 
             let instance = get_contract_instance(address);
             let serialized_constants = constants.serialize();
@@ -59,7 +61,8 @@ pub contract ConstantContract {
         // Safety: The sender for tags is only used to compute unconstrained shared secrets for emitting logs.
         // Since this value is only used for unconstrained tagging and not for any constrained logic,
         // it is safe to load from an unconstrained context.
-        let original_sender = unsafe { get_sender_for_tags().unwrap_or(self.context.msg_sender().unwrap()) };
+        let original_sender =
+            unsafe { get_sender_for_tags().unwrap_or(self.context.msg_sender().unwrap()) };
 
         // We set the sender for tags to msg.sender to ensure tags are associated with the actual caller.
         // Safety: Comment from above applies here as well.
